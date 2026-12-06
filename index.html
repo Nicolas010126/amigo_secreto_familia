@@ -20,6 +20,16 @@
     .layout{display:grid;grid-template-columns:280px 1fr;gap:18px;align-items:start}
     .launch{display:flex;justify-content:center;margin:4px 0 26px}
     .launch button{background:var(--green);color:#fff;border:0;border-radius:14px;padding:18px 34px;font:700 1.08rem "DM Sans";cursor:pointer;box-shadow:0 8px 20px #244b3924;min-width:min(100%,320px)}
+    .launch.dual{gap:12px;flex-wrap:wrap}
+    .launch.dual button{min-width:min(100%,280px)}
+    .launch button.secondary{background:var(--red)}
+    .raffle-panel{max-width:560px;margin:0 auto 26px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 8px 28px #263b2b08}
+    .raffle-panel h2{font:700 1.5rem "Playfair Display";color:var(--green);margin:0 0 8px}
+    .raffle-panel p{font-size:.9rem;color:var(--muted);line-height:1.55}
+    .raffle-panel select{width:100%;border:1px solid var(--line);border-radius:9px;padding:12px;background:#fff;font:inherit;color:var(--ink);margin:8px 0 12px}
+    .warning{background:#fff6e8;border:1px solid #f0d8ad;color:#78551c;border-radius:12px;padding:13px;font-size:.86rem;line-height:1.5;margin:14px 0}
+    .raffle-result{background:var(--green2);border-radius:14px;padding:22px;text-align:center;margin-top:16px}
+    .raffle-result .name{font:700 2rem "Playfair Display";color:var(--green);margin:8px 0}
     .back{border:1px solid var(--line);background:#fff;color:var(--green);border-radius:9px;padding:9px 13px;font:600 .82rem "DM Sans";cursor:pointer}
     .gift-view{border-top:1px solid var(--line);padding:16px 0;display:grid;grid-template-columns:38px 1fr;gap:12px}
     .gift-view img{display:block;max-width:190px;max-height:190px;object-fit:cover;border-radius:12px;border:1px solid var(--line);margin-top:10px}
@@ -61,7 +71,19 @@
     <h1>Mis regalos favoritos</h1>
     <p class="sub">Descubre las ideas de regalo de cada participante. También puedes completar tu propia lista con hasta cinco opciones y añadir fotos.</p>
   </section>
-  <div class="launch"><button id="openList">Lista de regalos</button></div>
+  <div class="launch dual">
+    <button id="openList">Lista de regalos</button>
+    <button id="openRaffle" class="secondary">Sorteo de amigo secreto</button>
+  </div>
+  <section class="raffle-panel" id="rafflePanel" hidden>
+    <h2>¿A quién te toca regalar?</h2>
+    <p>Selecciona tu nombre para descubrir tu amigo secreto.</p>
+    <label for="rafflePerson">Tu nombre</label>
+    <select id="rafflePerson"><option value="">Selecciona tu nombre…</option></select>
+    <div class="warning"><strong>¡Atención!</strong> Cuando pulses «Descubrir», el resultado aparecerá una sola vez y no podrás volver a verlo. Ten lista la captura de pantalla para guardarlo y mantenerlo en secreto.</div>
+    <button class="primary" id="revealRaffle">Descubrir a quién regalo</button>
+    <div id="raffleFeedback" aria-live="polite"></div>
+  </section>
   <main class="layout" id="mainLayout" hidden>
     <aside class="panel">
       <h2>Participantes</h2>
@@ -91,8 +113,44 @@
   let currentMode = 'view';
 
   document.querySelector('#openList').addEventListener('click', () => {
+    document.querySelector('#rafflePanel').hidden = true;
     document.querySelector('#mainLayout').hidden = false;
     document.querySelector('#people').scrollIntoView({behavior:'smooth',block:'start'});
+  });
+  document.querySelector('#openRaffle').addEventListener('click', async () => {
+    document.querySelector('#mainLayout').hidden = true;
+    const panel=document.querySelector('#rafflePanel');
+    panel.hidden=false;
+    document.querySelector('#raffleFeedback').innerHTML='';
+    await loadRafflePeople();
+    panel.scrollIntoView({behavior:'smooth',block:'center'});
+  });
+
+  async function loadRafflePeople(){
+    const select=document.querySelector('#rafflePerson');
+    select.innerHTML='<option value="">Cargando participantes…</option>';
+    const {data,error}=await supabase.from('participantes').select('id,nombre').order('nombre');
+    if(error){select.innerHTML='<option value="">No se pudieron cargar los nombres</option>';document.querySelector('#raffleFeedback').textContent='Error: '+error.message;return;}
+    select.innerHTML='<option value="">Selecciona tu nombre…</option>'+(data||[]).map(p=>`<option value="${p.id}">${escapeHtml(p.nombre)}</option>`).join('');
+  }
+
+  document.querySelector('#revealRaffle').addEventListener('click', async ()=>{
+    const select=document.querySelector('#rafflePerson');
+    const feedback=document.querySelector('#raffleFeedback');
+    const button=document.querySelector('#revealRaffle');
+    if(!select.value){feedback.innerHTML='<p class="status err">Primero selecciona tu nombre.</p>';return;}
+    if(!confirm('¿Tienes lista la captura de pantalla? El resultado solo se mostrará una vez.')) return;
+    button.disabled=true;
+    feedback.innerHTML='<p class="status">Preparando tu resultado…</p>';
+    const {data,error}=await supabase.rpc('revelar_amigo_secreto',{p_participante_id:Number(select.value)});
+    button.disabled=false;
+    if(error){
+      feedback.innerHTML='<p class="status err">No se pudo mostrar el resultado. Puede que ya haya sido consultado o que el administrador aún no haya iniciado el sorteo.</p>';
+      return;
+    }
+    select.disabled=true;
+    button.hidden=true;
+    feedback.innerHTML=`<div class="raffle-result"><div class="eyebrow">Tu amigo secreto es</div><div class="name">${escapeHtml(data)}</div><p>¡No lo cuentes! Guarda esta captura y vuelve a la página principal.</p></div>`;
   });
 
   const escapeHtml = (s='') => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
