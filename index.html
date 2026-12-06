@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8f5">
+  <title>Amigo secreto · Regalos favoritos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{--green:#244b39;--green2:#e8efe9;--red:#a84442;--ink:#202923;--muted:#758078;--line:#e5e9e4;--paper:#fff;--bg:#f7f8f5}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"DM Sans",sans-serif}
+    .wrap{max-width:960px;margin:auto;padding:28px 18px 60px}
+    header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:18px}
+    .brand{font-weight:700;letter-spacing:.16em;font-size:.78rem;color:var(--green)}.year{font-size:.78rem;color:var(--muted)}
+    .hero{padding:42px 0 28px}.eyebrow{color:var(--red);font-size:.72rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+    h1{font:700 clamp(2.2rem,7vw,3.6rem)/1.05 "Playfair Display",serif;color:var(--green);margin:12px 0}
+    .sub{color:var(--muted);max-width:560px;line-height:1.65;margin:0}
+    .layout{display:grid;grid-template-columns:280px 1fr;gap:18px;align-items:start}
+    .launch{display:flex;justify-content:center;margin:4px 0 26px}
+    .launch button{background:var(--green);color:#fff;border:0;border-radius:14px;padding:18px 34px;font:700 1.08rem "DM Sans";cursor:pointer;box-shadow:0 8px 20px #244b3924;min-width:min(100%,320px)}
+    .back{border:1px solid var(--line);background:#fff;color:var(--green);border-radius:9px;padding:9px 13px;font:600 .82rem "DM Sans";cursor:pointer}
+    .gift-view{border-top:1px solid var(--line);padding:16px 0;display:grid;grid-template-columns:38px 1fr;gap:12px}
+    .gift-view img{display:block;max-width:190px;max-height:190px;object-fit:cover;border-radius:12px;border:1px solid var(--line);margin-top:10px}
+    .gift-view h3{font-size:1rem;margin:2px 0 6px;color:var(--green)}
+    .gift-view p{font-size:.88rem;color:var(--muted);line-height:1.55;margin:5px 0}
+    .gift-view a{color:var(--red);font-size:.85rem;overflow-wrap:anywhere}
+    .mode-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    .panel,.editor{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 8px 28px #263b2b08}
+    .panel h2,.editor h2{font-size:1rem;margin:0 0 12px;color:var(--green)}
+    .people{display:grid;gap:6px}.person{border:0;background:transparent;text-align:left;padding:11px 12px;border-radius:10px;font:500 .92rem "DM Sans";color:var(--ink);cursor:pointer}
+    .person:hover,.person.active{background:var(--green2);color:var(--green);font-weight:700}
+    .hint{font-size:.8rem;color:var(--muted);line-height:1.5;margin:12px 0 0}
+    .editor-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+    .editor h2{font:700 1.45rem "Playfair Display";margin:0}
+    .count{font-size:.75rem;color:var(--muted)}
+    .gift{border-top:1px solid var(--line);padding:16px 0;display:grid;grid-template-columns:34px 1fr;gap:12px}
+    .num{width:32px;height:32px;border-radius:50%;background:var(--green2);color:var(--green);display:grid;place-items:center;font-weight:700;font-size:.85rem}
+    label{display:block;font-size:.78rem;font-weight:700;color:#536258;margin:0 0 6px}
+    input[type=text],input[type=url],textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:11px 12px;font:inherit;font-size:.9rem;outline:none;background:#fff;color:var(--ink)}
+    input:focus,textarea:focus{border-color:#789783;box-shadow:0 0 0 3px #e8efe9}
+    .fields{display:grid;gap:10px}.uploadrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    input[type=file]{font-size:.78rem;max-width:100%;color:var(--muted)}
+    .preview{width:76px;height:76px;object-fit:cover;border-radius:9px;border:1px solid var(--line);display:none}
+    .actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+    button.primary{background:var(--green);color:white;border:0;border-radius:10px;padding:12px 18px;font:700 .9rem "DM Sans";cursor:pointer}
+    button.primary:disabled{opacity:.55;cursor:wait}
+    .status{font-size:.82rem;color:var(--muted);min-height:1.2em}.status.ok{color:var(--green)}.status.err{color:var(--red)}
+    .viewnote{font-size:.78rem;color:var(--muted);line-height:1.5;margin-top:16px}
+    .empty{padding:30px 8px;text-align:center;color:var(--muted);line-height:1.6}
+    footer{text-align:center;color:#98a199;font-size:.75rem;margin-top:28px}
+    @media(max-width:700px){.wrap{padding:18px 13px 40px}.layout{grid-template-columns:1fr}.people{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{padding:32px 0 22px}.panel,.editor{padding:15px}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header><div class="brand">REGALOS · EN FAMILIA</div><div class="year">AMIGO SECRETO 2026</div></header>
+  <section class="hero">
+    <div class="eyebrow">Un detalle especial</div>
+    <h1>Mis regalos favoritos</h1>
+    <p class="sub">Descubre las ideas de regalo de cada participante. También puedes completar tu propia lista con hasta cinco opciones y añadir fotos.</p>
+  </section>
+  <div class="launch"><button id="openList">Lista de regalos</button></div>
+  <main class="layout" id="mainLayout" hidden>
+    <aside class="panel">
+      <h2>Participantes</h2>
+      <div id="people" class="people"><div class="empty">Cargando participantes…</div></div>
+      <p class="hint">Selecciona un participante para ver los regalos que desea.</p>
+    </aside>
+    <section class="editor">
+      <div id="editorContent"><div class="empty">Selecciona un participante para comenzar.</div></div>
+    </section>
+  </main>
+  <footer>Hecho para compartir buenos momentos · Blanco, verde y un toque rojo</footer>
+</div>
+
+<script type="module">
+  import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+  const SUPABASE_URL = 'https://qtenjqkjotoqndfwopoo.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_aHM7rVT0_0kPSFE724RYwQ_iR4wdR53';
+  const BUCKET = 'Regalos';
+  const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  const peopleEl = document.querySelector('#people');
+  const editorEl = document.querySelector('#editorContent');
+  let participants = [];
+  let selectedId = null;
+  let currentGifts = [];
+  let currentMode = 'view';
+
+  document.querySelector('#openList').addEventListener('click', () => {
+    document.querySelector('#mainLayout').hidden = false;
+    document.querySelector('#people').scrollIntoView({behavior:'smooth',block:'start'});
+  });
+
+  const escapeHtml = (s='') => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function renderPeople(){
+    peopleEl.innerHTML = participants.map(p => `<button class="person ${p.id===selectedId?'active':''}" data-id="${p.id}">${escapeHtml(p.nombre)}</button>`).join('');
+    peopleEl.querySelectorAll('button').forEach(b => b.addEventListener('click', () => selectPerson(Number(b.dataset.id))));
+  }
+  async function loadPeople(){
+    peopleEl.innerHTML = '<div class="empty">Cargando…</div>';
+    const {data,error} = await supabase.from('participantes').select('id,nombre,regalos').order('nombre');
+    if(error){peopleEl.innerHTML = `<div class="empty">No se pudieron cargar los participantes.<br>${escapeHtml(error.message)}</div>`;return;}
+    participants = data || [];
+    renderPeople();
+  }
+  async function selectPerson(id){
+    selectedId = id;
+    const p = participants.find(x=>x.id===id);
+    currentGifts = Array.isArray(p?.regalos) ? p.regalos : [];
+    renderPeople();
+    currentMode = 'view';
+    renderGiftView(p);
+  }
+  function renderGiftView(p){
+    if(!p){editorEl.innerHTML='<div class="empty">Selecciona un participante para ver su lista.</div>';return;}
+    const gifts = Array.isArray(p.regalos) ? p.regalos : [];
+    const filled = gifts.filter(g=>g && (g.nombre || g.descripcion || g.imagen || g.url));
+    editorEl.innerHTML = `
+      <div class="editor-top">
+        <div><div class="eyebrow">Lista de regalos</div><h2>${escapeHtml(p.nombre)}</h2></div>
+        <span class="count">${filled.length} de 5 ideas</span>
+      </div>
+      ${filled.length ? filled.map((g,i)=>`
+        <article class="gift-view">
+          <div class="num">${i+1}</div>
+          <div>
+            <h3>${escapeHtml(g.nombre || 'Idea de regalo')}</h3>
+            ${g.descripcion ? `<p>${escapeHtml(g.descripcion)}</p>` : ''}
+            ${g.imagen ? `<a href="${escapeHtml(g.imagen)}" target="_blank" rel="noopener"><img src="${escapeHtml(g.imagen)}" alt="Imagen de ${escapeHtml(g.nombre || 'regalo')}"></a>` : ''}
+            ${g.url ? `<p><a href="${escapeHtml(g.url)}" target="_blank" rel="noopener">Ver regalo</a></p>` : ''}
+          </div>
+        </article>`).join('') : '<div class="empty">Todavía no hay regalos guardados para esta persona.</div>'}
+      <div class="actions mode-actions">
+        <button class="back" id="backToPeople">← Volver a participantes</button>
+        <button class="primary" id="editGifts">Editar esta lista</button>
+      </div>
+      <p class="viewnote">Las listas son visibles para quienes tengan acceso a esta página.</p>`;
+    editorEl.querySelector('#backToPeople').addEventListener('click',()=>{
+      selectedId=null;renderPeople();editorEl.innerHTML='<div class="empty">Selecciona un participante para ver sus regalos.</div>';
+    });
+    editorEl.querySelector('#editGifts').addEventListener('click',()=>renderEditor(p));
+  }
+  function renderEditor(p){
+    if(!p){editorEl.innerHTML='<div class="empty">Selecciona un participante.</div>';return;}
+    const gifts = Array.from({length:5},(_,i)=>currentGifts[i]||{nombre:'',descripcion:'',url:'',imagen:''});
+    editorEl.innerHTML = `
+      <div class="editor-top"><h2>${escapeHtml(p.nombre)}</h2><span class="count">5 ideas de regalo</span></div>
+      <div id="giftList">${gifts.map((g,i)=>`
+        <div class="gift" data-index="${i}">
+          <div class="num">${i+1}</div>
+          <div class="fields">
+            <div><label>Nombre del regalo</label><input type="text" class="gift-name" maxlength="100" placeholder="Ej. Libro, audífonos…" value="${escapeHtml(g.nombre||'')}"></div>
+            <div><label>Detalles (opcional)</label><textarea class="gift-description" rows="2" maxlength="500" placeholder="Color, modelo, talla u otros detalles…">${escapeHtml(g.descripcion||'')}</textarea></div>
+            <div><label>Enlace del regalo (opcional)</label><input type="url" class="gift-url" placeholder="https://…" value="${escapeHtml(g.url||'')}"></div>
+            <div><label>Foto (opcional)</label><div class="uploadrow"><input type="file" class="gift-image" accept="image/png,image/jpeg,image/webp"><img class="preview" alt="Vista previa" src="${escapeHtml(g.imagen||'')}" style="${g.imagen?'display:block':''}"></div></div>
+          </div>
+        </div>`).join('')}</div>
+      <div class="actions"><button class="primary" id="save">Guardar mis regalos</button><button class="back" id="cancelEdit">Cancelar</button><span class="status" id="status" aria-live="polite"></span></div>
+      <p class="viewnote">Las listas son visibles para quienes tengan acceso a esta página. Cualquier visitante puede modificarlas; no incluyas datos privados.</p>`;
+    editorEl.querySelectorAll('.gift-image').forEach(input=>input.addEventListener('change',()=>{
+      const file=input.files?.[0]; if(!file)return;
+      const preview=input.parentElement.querySelector('.preview');
+      preview.src=URL.createObjectURL(file);preview.style.display='block';
+    }));
+    editorEl.querySelector('#save').addEventListener('click',saveGifts);
+    editorEl.querySelector('#cancelEdit').addEventListener('click',()=>renderGiftView(p));
+  }
+  async function saveGifts(){
+    const button=editorEl.querySelector('#save'), status=editorEl.querySelector('#status');
+    button.disabled=true;status.className='status';status.textContent='Guardando…';
+    try{
+      const cards=[...editorEl.querySelectorAll('.gift')];
+      const saved=[];
+      for(const card of cards){
+        const name=card.querySelector('.gift-name').value.trim();
+        const description=card.querySelector('.gift-description').value.trim();
+        const url=card.querySelector('.gift-url').value.trim();
+        let image=currentGifts[Number(card.dataset.index)]?.imagen||'';
+        const file=card.querySelector('.gift-image').files?.[0];
+        if(file){
+          if(!['image/jpeg','image/png','image/webp'].includes(file.type)) throw new Error('Usa una imagen JPG, PNG o WebP.');
+          if(file.size>5*1024*1024) throw new Error('Cada imagen debe pesar 5 MB o menos.');
+          const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
+          const path=`${selectedId}/${Date.now()}-${crypto.randomUUID()}.${ext}`;
+          const {error:uploadError}=await supabase.storage.from(BUCKET).upload(path,file,{contentType:file.type,upsert:false});
+          if(uploadError) throw uploadError;
+          const {data}=supabase.storage.from(BUCKET).getPublicUrl(path);
+          image=data.publicUrl;
+        }
+        if(name||description||url||image) saved.push({nombre:name,descripcion:description,url,imagen:image});
+      }
+      const {error}=await supabase.from('participantes').update({regalos:saved,actualizado_en:new Date().toISOString()}).eq('id',selectedId);
+      if(error) throw error;
+      const p=participants.find(x=>x.id===selectedId);p.regalos=saved;currentGifts=saved;
+      status.className='status ok';status.textContent='¡Guardado correctamente!';
+      renderPeople();
+      renderGiftView(p);
+      const notice=document.createElement('p');
+      notice.className='status ok';
+      notice.textContent='¡Lista guardada correctamente!';
+      editorEl.querySelector('.actions').appendChild(notice);
+    }catch(e){status.className='status err';status.textContent='No se pudo guardar: '+(e.message||'Error inesperado');}
+    finally{button.disabled=false;}
+  }
+  loadPeople();
+</script>
+</body>
+</html>
